@@ -1,0 +1,157 @@
+--- a/Schoenflies/Endgame.lean
++++ b/Schoenflies/Endgame.lean
+@@ -2,6 +2,7 @@
+ Copyright (c) 2026 Álvaro Begué. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Álvaro Begué
++Modified by SymPlGH for compatibility with Lean 4.35.
+ -/
+ import Schoenflies.Inversion
+ import Schoenflies.JordanClosed
+@@ -114,18 +115,18 @@
+     ⟨?_, ?_, ?_, ?_, ?_, ?_⟩, fun z hz => dif_pos hz⟩
+   · exact fun z hz => by simp only [dif_pos hz]; exact (e ⟨z, hz⟩).2
+   · exact fun w hw => by simp only [dif_pos hw]; exact (e.symm ⟨w, hw⟩).2
+-  · rw [continuousOn_iff_continuous_restrict]
+-    have heq : (S.restrict fun z => if hz : z ∈ S then (e ⟨z, hz⟩ : Plane) else z) =
++  · rw [continuousOn_iff_continuous_domRestrict]
++    have heq : (S.domRestrict fun z => if hz : z ∈ S then (e ⟨z, hz⟩ : Plane) else z) =
+         fun z : ↥S => (e z : Plane) := by
+       funext z
+-      simp only [Set.restrict_apply, dif_pos z.2]
++      simp only [Set.domRestrict_apply, dif_pos z.2]
+     rw [heq]
+     exact continuous_subtype_val.comp e.continuous
+-  · rw [continuousOn_iff_continuous_restrict]
+-    have heq : (T.restrict fun w => if hw : w ∈ T then (e.symm ⟨w, hw⟩ : Plane) else w) =
++  · rw [continuousOn_iff_continuous_domRestrict]
++    have heq : (T.domRestrict fun w => if hw : w ∈ T then (e.symm ⟨w, hw⟩ : Plane) else w) =
+         fun w : ↥T => (e.symm w : Plane) := by
+       funext w
+-      simp only [Set.restrict_apply, dif_pos w.2]
++      simp only [Set.domRestrict_apply, dif_pos w.2]
+     rw [heq]
+     exact continuous_subtype_val.comp e.symm.continuous
+   · intro z hz
+--- a/Schoenflies/Graph/Cycle.lean
++++ b/Schoenflies/Graph/Cycle.lean
+@@ -2,6 +2,7 @@
+ Copyright (c) 2026 Álvaro Begué. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Álvaro Begué
++Modified by SymPlGH for compatibility with Lean 4.35.
+ -/
+ import Mathlib.Combinatorics.Graph.Delete
+ import Schoenflies.Graph.Walk
+@@ -61,7 +62,7 @@
+   edge lies on a cycle if and only if deleting it does not disconnect its endpoints", both
+   directions, with the finiteness the proof does not use dropped. The two halves are
+   `Graph.LiesOnCycle.deleteEdges_reaches` and `Graph.LiesOnCycle.of_deleteEdges_reaches`.
+-* `Graph.IsBridge`, `Graph.isBridge_iff_not_reaches` — the bridges of
++* `Graph.IsCycleFreeEdge`, `Graph.isBridge_iff_not_reaches` — the bridges of
+   `lem:subdivision-ear-preserve` ("a 2-connected graph has no bridge. Indeed, if `uv` were a
+   bridge, the two components of `G - uv` …"), stated as the separation of the two ends.
+ * `Graph.IsAcyclic`, `Graph.Connected.deleteEdges_singleton` — the acyclicity underneath
+@@ -281,41 +282,41 @@
+ 
+ /-! ### Bridges -/
+ 
+-/-- `G.IsBridge e` : an edge of `G` that lies on no cycle. Equivalently — and this is the
++/-- `G.IsCycleFreeEdge e` : an edge of `G` that lies on no cycle. Equivalently — and this is the
+ form every use wants — an edge whose deletion separates its two ends
+ (`Graph.isBridge_iff_not_reaches`). -/
+-def IsBridge (G : Graph α β) (e : β) : Prop := e ∈ E(G) ∧ ¬ G.LiesOnCycle e
+-
+-theorem IsBridge.edge_mem (h : G.IsBridge e) : e ∈ E(G) := h.1
+-
+-theorem IsBridge.not_liesOnCycle (h : G.IsBridge e) : ¬ G.LiesOnCycle e := h.2
++def IsCycleFreeEdge (G : Graph α β) (e : β) : Prop := e ∈ E(G) ∧ ¬ G.LiesOnCycle e
++
++theorem IsCycleFreeEdge.edge_mem (h : G.IsCycleFreeEdge e) : e ∈ E(G) := h.1
++
++theorem IsCycleFreeEdge.not_liesOnCycle (h : G.IsCycleFreeEdge e) : ¬ G.LiesOnCycle e := h.2
+ 
+ /-- **Deleting a bridge separates its ends.** -/
+-theorem IsBridge.not_reaches (h : G.IsBridge e) (hl : G.IsLink e u v) :
++theorem IsCycleFreeEdge.not_reaches (h : G.IsCycleFreeEdge e) (hl : G.IsLink e u v) :
+     ¬ (G.deleteEdges {e}).Reaches u v :=
+   fun hR ↦ h.not_liesOnCycle (LiesOnCycle.of_deleteEdges_reaches hl hR)
+ 
+ /-- **An edge whose deletion separates its ends is a bridge.** -/
+ theorem isBridge_of_not_reaches (hl : G.IsLink e u v)
+-    (h : ¬ (G.deleteEdges {e}).Reaches u v) : G.IsBridge e :=
++    (h : ¬ (G.deleteEdges {e}).Reaches u v) : G.IsCycleFreeEdge e :=
+   ⟨hl.edge_mem, fun hc ↦ h (hc.deleteEdges_reaches hl)⟩
+ 
+ /-- **A bridge is exactly an edge whose deletion separates its ends** — the cycle criterion,
+ negated. -/
+ theorem isBridge_iff_not_reaches (hl : G.IsLink e u v) :
+-    G.IsBridge e ↔ ¬ (G.deleteEdges {e}).Reaches u v :=
++    G.IsCycleFreeEdge e ↔ ¬ (G.deleteEdges {e}).Reaches u v :=
+   ⟨fun h ↦ h.not_reaches hl, isBridge_of_not_reaches hl⟩
+ 
+ /-- A bridge is never a loop: a loop is a cycle. -/
+-theorem IsBridge.not_isLoopAt (h : G.IsBridge e) (x : α) : ¬ G.IsLoopAt e x :=
++theorem IsCycleFreeEdge.not_isLoopAt (h : G.IsCycleFreeEdge e) (x : α) : ¬ G.IsLoopAt e x :=
+   fun hloop ↦ h.not_liesOnCycle (liesOnCycle_of_isLoopAt hloop)
+ 
+ /-- **A graph is acyclic exactly when every one of its edges is a bridge.** This is the form
+ the tree module wants acyclicity in: "it is a tree — an edge of a cycle could be deleted"
+ reads backwards as "no edge can be deleted without separating its ends". -/
+-theorem isAcyclic_iff_forall_isBridge : G.IsAcyclic ↔ ∀ e ∈ E(G), G.IsBridge e :=
++theorem isAcyclic_iff_forall_isBridge : G.IsAcyclic ↔ ∀ e ∈ E(G), G.IsCycleFreeEdge e :=
+   ⟨fun h _ he ↦ ⟨he, h he⟩, fun h _ he ↦ (h _ he).not_liesOnCycle⟩
+ 
+-theorem IsAcyclic.isBridge (h : G.IsAcyclic) (he : e ∈ E(G)) : G.IsBridge e := ⟨he, h he⟩
++theorem IsAcyclic.isBridge (h : G.IsAcyclic) (he : e ∈ E(G)) : G.IsCycleFreeEdge e := ⟨he, h he⟩
+ 
+ end Graph
+--- a/Schoenflies/InitialPair.lean
++++ b/Schoenflies/InitialPair.lean
+@@ -2,6 +2,7 @@
+ Copyright (c) 2026 Álvaro Begué. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Álvaro Begué
++Modified by SymPlGH for compatibility with Lean 4.35.
+ -/
+ import Schoenflies.CombinatorialInvariance
+ import Schoenflies.GeneralCrosscut
+@@ -154,14 +155,14 @@
+   obtain ⟨h⟩ := hC.homeomorph_modelCurve
+   refine ⟨fun p => if hp : p ∈ C then (h ⟨p, hp⟩ : Plane) else 0,
+     fun q => if hq : q ∈ modelCurve then (h.symm ⟨q, hq⟩ : Plane) else 0, ?_, ?_, ?_, ?_, ?_, ?_⟩
+-  · rw [continuousOn_iff_continuous_restrict]
+-    have : (C.restrict fun p => if hp : p ∈ C then (h ⟨p, hp⟩ : Plane) else 0) =
++  · rw [continuousOn_iff_continuous_domRestrict]
++    have : (C.domRestrict fun p => if hp : p ∈ C then (h ⟨p, hp⟩ : Plane) else 0) =
+         fun p : ↥C => (h p : Plane) := by
+       funext p; simp [Set.restrict, p.2]
+     rw [this]
+     exact continuous_subtype_val.comp h.continuous
+-  · rw [continuousOn_iff_continuous_restrict]
+-    have : (modelCurve.restrict fun q => if hq : q ∈ modelCurve then (h.symm ⟨q, hq⟩ : Plane)
++  · rw [continuousOn_iff_continuous_domRestrict]
++    have : (modelCurve.domRestrict fun q => if hq : q ∈ modelCurve then (h.symm ⟨q, hq⟩ : Plane)
+         else 0) = fun q : ↥modelCurve => (h.symm q : Plane) := by
+       funext q; simp [Set.restrict, q.2]
+     rw [this]
+--- a/Schoenflies/Subarc.lean
++++ b/Schoenflies/Subarc.lean
+@@ -2,6 +2,7 @@
+ Copyright (c) 2026 Álvaro Begué. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Álvaro Begué
++Modified by SymPlGH for compatibility with Lean 4.35.
+ -/
+ import Schoenflies.Curve
+ 
+@@ -78,7 +79,8 @@
+ theorem image_reparam_I : reparam a b '' I = uIcc a b := by
+   have h : (fun θ : ℝ => a + θ • (b - a)) '' Icc (0 : ℝ) 1 = uIcc a b := by
+     rw [← segment_eq_image' ℝ a b, segment_eq_uIcc]
+-  simpa [reparam, smul_eq_mul] using h
++  unfold reparam
++  simpa only [smul_eq_mul] using h
+ 
+ theorem mapsTo_reparam : MapsTo (reparam a b) I (uIcc a b) :=
+   mapsTo_iff_image_subset.mpr image_reparam_I.subset

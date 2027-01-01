@@ -1,0 +1,63 @@
+module
+
+public import SymPlGH.Bridge.Rational.RationalNetworkBasicLPCompactCupClearedProgram
+public import SymPlGH.Bridge.Rational.RationalNormalizedMaximalSupportWitnessProgram
+
+/-!
+# Costed maximal-support search from compact network cup data
+
+The compact source prints pooled network BLP and cup equations. Its
+tuple marker frame fixes the witness width. The normalized rational
+maximal-support program is then run on that one printed source.
+-/
+
+@[expose] public section
+
+namespace SymPlGH.Bridge
+
+open SymPlGH.Complexity
+open SymPlGH.Complexity.Structured
+
+abbrev N_rationalNetworkBasicLPCompactCupMaximalSupportProgram := natBitEncoding
+abbrev NL_rationalNetworkBasicLPCompactCupMaximalSupportProgram := listBitEncoding N_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev Q_rationalNetworkBasicLPCompactCupMaximalSupportProgram := ratBitEncoding
+abbrev QL_rationalNetworkBasicLPCompactCupMaximalSupportProgram := listBitEncoding Q_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev QLL_rationalNetworkBasicLPCompactCupMaximalSupportProgram := listBitEncoding QL_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev U_rationalNetworkBasicLPCompactCupMaximalSupportProgram := listBitEncoding unitBitEncoding
+abbrev EndPair_rationalNetworkBasicLPCompactCupMaximalSupportProgram := prodBitEncoding N_rationalNetworkBasicLPCompactCupMaximalSupportProgram N_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev TripleEncoding_rationalNetworkBasicLPCompactCupMaximalSupportProgram := prodBitEncoding EndPair_rationalNetworkBasicLPCompactCupMaximalSupportProgram N_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev Triples_rationalNetworkBasicLPCompactCupMaximalSupportProgram := listBitEncoding TripleEncoding_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev WireEncoding_rationalNetworkBasicLPCompactCupMaximalSupportProgram := prodBitEncoding EndPair_rationalNetworkBasicLPCompactCupMaximalSupportProgram Triples_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev Wires_rationalNetworkBasicLPCompactCupMaximalSupportProgram := listBitEncoding WireEncoding_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev OccurrencePart_rationalNetworkBasicLPCompactCupMaximalSupportProgram := prodBitEncoding U_rationalNetworkBasicLPCompactCupMaximalSupportProgram NL_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev MarginalPart_rationalNetworkBasicLPCompactCupMaximalSupportProgram := prodBitEncoding U_rationalNetworkBasicLPCompactCupMaximalSupportProgram Wires_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev RationalNetworkBasicLPCompactCupMaximalSupportProgram.Compact := prodBitEncoding OccurrencePart_rationalNetworkBasicLPCompactCupMaximalSupportProgram MarginalPart_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+open RationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev Source_rationalNetworkBasicLPCompactCupMaximalSupportProgram := prodBitEncoding QLL_rationalNetworkBasicLPCompactCupMaximalSupportProgram NL_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev WithMarkers_rationalNetworkBasicLPCompactCupMaximalSupportProgram := prodBitEncoding Source_rationalNetworkBasicLPCompactCupMaximalSupportProgram U_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev EdgePair_rationalNetworkBasicLPCompactCupMaximalSupportProgram := prodBitEncoding N_rationalNetworkBasicLPCompactCupMaximalSupportProgram N_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev EdgePairs_rationalNetworkBasicLPCompactCupMaximalSupportProgram := listBitEncoding EdgePair_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev RationalNetworkBasicLPCompactCupMaximalSupportProgram.CupInput := prodBitEncoding WithMarkers_rationalNetworkBasicLPCompactCupMaximalSupportProgram EdgePairs_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev Annotation_rationalNetworkBasicLPCompactCupMaximalSupportProgram := prodBitEncoding N_rationalNetworkBasicLPCompactCupMaximalSupportProgram Q_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev Annotations_rationalNetworkBasicLPCompactCupMaximalSupportProgram := listBitEncoding Annotation_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev RationalNetworkBasicLPCompactCupMaximalSupportProgram.AnnotatedInput := prodBitEncoding CupInput Annotations_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev Extra_rationalNetworkBasicLPCompactCupMaximalSupportProgram := prodBitEncoding AnnotatedInput U_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev Input_rationalNetworkBasicLPCompactCupMaximalSupportProgram := prodBitEncoding Compact Extra_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+abbrev Output_rationalNetworkBasicLPCompactCupMaximalSupportProgram := optionBitEncoding QL_rationalNetworkBasicLPCompactCupMaximalSupportProgram
+
+/-- A single standard-TM2 program for a pooled cup-feasible point
+with maximal positive tuple support, when its witness solver is sound. -/
+noncomputable def rationalNetworkBasicLPCompactCupMaximalSupportProgram :
+    Program
+      (((List Unit × List ℕ) ×
+          (List Unit ×
+            List ((ℕ × ℕ) × List ((ℕ × ℕ) × ℕ)))) ×
+        (((((List (List ℚ) × List ℕ) × List Unit) ×
+          List (ℕ × ℕ)) × List (ℕ × ℚ)) × List Unit))
+      (Option (List ℚ)) Input_rationalNetworkBasicLPCompactCupMaximalSupportProgram Output_rationalNetworkBasicLPCompactCupMaximalSupportProgram := by
+  let markers := (projectSecond AnnotatedInput U_rationalNetworkBasicLPCompactCupMaximalSupportProgram).comp
+    (projectSecond Compact Extra_rationalNetworkBasicLPCompactCupMaximalSupportProgram)
+  exact rationalNormalizedMaximalSupportWitnessProgram.comp
+    (rationalNetworkBasicLPCompactCupSourceProgram.fanout markers)
+
+end SymPlGH.Bridge

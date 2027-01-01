@@ -1,0 +1,67 @@
+module
+
+public import SymPlGH.Bridge.Rational.RationalNetworkBasicLPCompactCupClearedProgram
+public import SymPlGH.Bridge.Rational.RationalNormalizedPhysicalWitnessProgram
+public import SymPlGH.Bridge.Rational.RationalNormalizedAllDimensionDecisionFinite
+/-!
+# Costed witness search from compact network BLP and cup data
+
+The compact network source printer produces the pooled BLP rows and
+the indexed cup constraints. This program retains the tuple marker
+frame and runs the total normalized rational witness machine on that
+printed system. Its output and cost are measured from the complete
+compact packet.
+-/
+
+@[expose] public section
+
+namespace SymPlGH.Bridge
+
+open SymPlGH.Complexity
+open SymPlGH.Complexity.Structured
+open Matrix
+open scoped Classical BigOperators
+
+abbrev N_rationalNetworkBasicLPCompactCupWitnessSearchProgram := natBitEncoding
+abbrev NL_rationalNetworkBasicLPCompactCupWitnessSearchProgram := listBitEncoding N_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev Q_rationalNetworkBasicLPCompactCupWitnessSearchProgram := ratBitEncoding
+abbrev QL_rationalNetworkBasicLPCompactCupWitnessSearchProgram := listBitEncoding Q_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev QLL_rationalNetworkBasicLPCompactCupWitnessSearchProgram := listBitEncoding QL_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev U_rationalNetworkBasicLPCompactCupWitnessSearchProgram := listBitEncoding unitBitEncoding
+abbrev EndPair_rationalNetworkBasicLPCompactCupWitnessSearchProgram := prodBitEncoding N_rationalNetworkBasicLPCompactCupWitnessSearchProgram N_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev TripleEncoding_rationalNetworkBasicLPCompactCupWitnessSearchProgram := prodBitEncoding EndPair_rationalNetworkBasicLPCompactCupWitnessSearchProgram N_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev Triples_rationalNetworkBasicLPCompactCupWitnessSearchProgram := listBitEncoding TripleEncoding_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev WireEncoding_rationalNetworkBasicLPCompactCupWitnessSearchProgram := prodBitEncoding EndPair_rationalNetworkBasicLPCompactCupWitnessSearchProgram Triples_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev Wires_rationalNetworkBasicLPCompactCupWitnessSearchProgram := listBitEncoding WireEncoding_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev OccurrencePart_rationalNetworkBasicLPCompactCupWitnessSearchProgram := prodBitEncoding U_rationalNetworkBasicLPCompactCupWitnessSearchProgram NL_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev MarginalPart_rationalNetworkBasicLPCompactCupWitnessSearchProgram := prodBitEncoding U_rationalNetworkBasicLPCompactCupWitnessSearchProgram Wires_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev RationalNetworkBasicLPCompactCupWitnessSearchProgram.Compact := prodBitEncoding OccurrencePart_rationalNetworkBasicLPCompactCupWitnessSearchProgram MarginalPart_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+open RationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev Source_rationalNetworkBasicLPCompactCupWitnessSearchProgram := prodBitEncoding QLL_rationalNetworkBasicLPCompactCupWitnessSearchProgram NL_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev WithMarkers_rationalNetworkBasicLPCompactCupWitnessSearchProgram := prodBitEncoding Source_rationalNetworkBasicLPCompactCupWitnessSearchProgram U_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev EdgePair_rationalNetworkBasicLPCompactCupWitnessSearchProgram := prodBitEncoding N_rationalNetworkBasicLPCompactCupWitnessSearchProgram N_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev EdgePairs_rationalNetworkBasicLPCompactCupWitnessSearchProgram := listBitEncoding EdgePair_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev RationalNetworkBasicLPCompactCupWitnessSearchProgram.CupInput := prodBitEncoding WithMarkers_rationalNetworkBasicLPCompactCupWitnessSearchProgram EdgePairs_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev Annotation_rationalNetworkBasicLPCompactCupWitnessSearchProgram := prodBitEncoding N_rationalNetworkBasicLPCompactCupWitnessSearchProgram Q_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev Annotations_rationalNetworkBasicLPCompactCupWitnessSearchProgram := listBitEncoding Annotation_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev RationalNetworkBasicLPCompactCupWitnessSearchProgram.AnnotatedInput := prodBitEncoding CupInput Annotations_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev Extra_rationalNetworkBasicLPCompactCupWitnessSearchProgram := prodBitEncoding AnnotatedInput U_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev Input_rationalNetworkBasicLPCompactCupWitnessSearchProgram := prodBitEncoding Compact Extra_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+abbrev Output_rationalNetworkBasicLPCompactCupWitnessSearchProgram := optionBitEncoding QL_rationalNetworkBasicLPCompactCupWitnessSearchProgram
+
+/-- Search the printed normalized CBLP system for one rational
+feasible point in polynomial time. -/
+noncomputable def rationalNetworkBasicLPCompactCupWitnessSearchProgram :
+    Program
+      (((List Unit × List ℕ) ×
+          (List Unit ×
+            List ((ℕ × ℕ) × List ((ℕ × ℕ) × ℕ)))) ×
+        (((((List (List ℚ) × List ℕ) × List Unit) ×
+          List (ℕ × ℕ)) × List (ℕ × ℚ)) × List Unit))
+      (Option (List ℚ)) Input_rationalNetworkBasicLPCompactCupWitnessSearchProgram Output_rationalNetworkBasicLPCompactCupWitnessSearchProgram := by
+  let markers := (projectSecond AnnotatedInput U_rationalNetworkBasicLPCompactCupWitnessSearchProgram).comp
+    (projectSecond Compact Extra_rationalNetworkBasicLPCompactCupWitnessSearchProgram)
+  exact rationalNormalizedPhysicalWitnessProgram.comp
+    (rationalNetworkBasicLPCompactCupSourceProgram.fanout markers)
+
+end SymPlGH.Bridge

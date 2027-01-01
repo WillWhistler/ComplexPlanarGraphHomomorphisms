@@ -1,0 +1,91 @@
+module
+
+public import SymPlGH.Paper.Section14PlusDiscVarRunC1
+public import SymPlGH.Paper.Section14PlusDiscKeySeatVal
+
+/-!
+# The variables of the letters of the runs under the letter map of `D⁺`, with the passage of the seats (Lemma 14.47)
+
+At the closed record of an outcome of the run the seats pass to the children (`Record.seatStepsRun_run`, from the
+values of its nodes and the shape of its targets), so the variables of the letters of the runs go to related variables
+of the disc under the letter map for the entries `Record.c1Ext` from the steps of the maps of rotated forms alone
+(`hvar_letterMap_run_seat`).
+-/
+
+@[expose] public section
+
+noncomputable section
+set_option autoImplicit false
+
+namespace SymPlGH.Paper.Section14Record
+
+open SymPlGH.Record.Direct SymPlGH SymPlGH.NativeOwner SymPlGH.Paper.Section14Composite
+open SymPlGH.CopyPartition SymPlGH.Evaluation.Frames SymPlGH.Evaluation.Odd.Record SymPlGH.Even.Record
+  SymPlGH.TwoSorted FieldReaderCycle SymPlGH.Paper.MovingNames SymPlGH.Evaluation.Summation
+open SymPlGH.Problem.CaiChen SymPlGH.Paper.Decorations SymPlGH.Paper.Section14RecordKit
+  SymPlGH.Paper.WireSystemRoute
+
+attribute [local instance] Classical.propDecidable
+
+variable {q : ℕ} [Nonempty (Fin q)] {period phasePeriod : ℕ} {P₀ : Presentation q q} {R₀ : ResiduePalette P₀}
+  {D : FramedProductData P₀ R₀}
+  {L : NativeUniformCodeModel (P := D.presentation) D.residuePalette false
+    (Function.Embedding.mk Sum.inl Sum.inl_injective : Fin q ↪ Fin q ⊕ Fin q) D.presentation.field.complexEmbedding}
+  {T : NativeUniformCodeModel (P := D.presentation) D.residuePalette true
+    (FieldReaderCycle.rightCarryColour q q) D.presentation.field.complexEmbedding}
+  {DL : NativeBankShoreData L} {DR : NativeBankShoreData T} {C : D.RightEntranceCarriers DR.control period phasePeriod}
+  (X : RouteEntrance D DL DR C) [Fintype (ClassVariant D DL DR C)] [DecidableEq (ClassVariant D DL DR C)]
+  {period' : ℕ} {Cp : FramedCyclicPresentation D period'}
+
+set_option quotPrecheck false
+set_option hygiene false
+
+/-- The catalogue of the expansion. -/
+local notation "𝐂" => concreteCat X
+/-- The kit of the records. -/
+local notation "𝐊" => recordKit X Cp.tagPeriod
+/-- The legs of the discs. -/
+local notation "𝐋" => Record.discLeg (concreteCat X) (recordKit X Cp.tagPeriod) r
+/-- The legs of the expansion. -/
+local notation "rleg" => (concreteCat X).stdLegS r.program (Record.fwdOut (concreteCat X) (recordKit X Cp.tagPeriod) r)
+  (Record.runStarts (concreteCat X) (recordKit X Cp.tagPeriod) r)
+/-- The keys of the maps of rotated forms in the expansion. -/
+local notation "𝐫𝐓" => rotTextKeys (concreteCat X) r.program (r.exprLegs (recordKit X Cp.tagPeriod))
+/-- The keys of the maps of rotated forms in the discs with the seams. -/
+local notation "𝐫𝐃" => rotDiscKeysS (concreteCat X) r.program
+  (Record.discLeg (concreteCat X) (recordKit X Cp.tagPeriod) r) (recordKit X Cp.tagPeriod)
+  (r.exprLegs (recordKit X Cp.tagPeriod)) seamCtrA seamCtrI
+/-- The text of the record. -/
+local notation "𝐜𝐭" => runText X Cp r
+/-- The flattened term of the disc of a closed text of a disc. -/
+local notation "𝐜𝐃" => flatten (concreteCat X) r.program (tD.Δ.term (plusKinds (concreteCat X) r.program))
+/-- The entries of the nodes read at their own. -/
+local notation "𝐄𝐱" => Record.c1Ext (concreteCat X) (recordKit X Cp.tagPeriod) r
+  (Record.discLeg (concreteCat X) (recordKit X Cp.tagPeriod) r) (plusSeamCands X)
+/-- The map of the entries of the nodes read at their own. -/
+local notation "𝐌𝐱" => extMapAll rotateM closeM detachedM
+/-- The invariant of the readers at the record. -/
+local notation "𝐑" => Record.ReaderInv 𝐂 𝐊 r 𝐋 (plusSeamCands X) 𝐄𝐱 𝐌𝐱 (Record.labRun 𝐂 𝐊 r) tD.Δ
+  (Record.textKeys 𝐂 𝐊 (𝐫𝐓) r) (Record.discKeys' 𝐂 𝐊 (plusSeamCands X) r (𝐫𝐃) r.rootNode) (Record.envTR 𝐂 𝐊 r)
+  (Record.keyPartsAt 𝐂 𝐊 (plusSeamCands X) r (𝐫𝐃))
+
+set_option maxHeartbeats 4000000 in
+/-- **The variables of the letters of the runs go to related variables of the disc under the letter map** (the input
+`hvar` of `totalA_of_simS` and of `plusTurnName_witOn`, Lemma 14.47), at the closed record of an outcome of the run, for
+the entries `Record.c1Ext` read through `extMapAll`: from the steps of the maps of rotated forms of the invariant of the
+readers. -/
+theorem hvar_letterMap_run_seat {W : RouteWireSystem X} (H : Section14ConcreteParts X Cp W) {x : Input D} {r : Record}
+    {root : ℕ} (h : (H.concrete.pieces.run x).outcome = some (r, root)) (t : PlusClosedText X Cp r)
+    (tD : PlusDiscText X Cp r) (hroot : tD.IsRoot' (plusSeamCands X) root)
+    (fill : plusTextTupleOf t.hE → plusTextTupleOf tD.hE) (ok : plusTextTupleOf t.hE → Prop)
+    (rotateM closeM detachedM : ℕ → ℕ → ℕ → List ℕ → ℕ × ℕ → Option (ℕ × ℕ))
+    (hrotMap : ∀ i o tR tL j k, r.exprs[i]? = some (.rotMap tR tL j k) → (∀ a, a < i → ∀ o', 𝐑 a o') → 𝐑 i o) :
+    ∀ x v, Record.labRun 𝐂 𝐊 r x → (x, v) ∈ varLetters (𝐜𝐭) 0 0 →
+      ∃ vD, (Record.letterMapD' 𝐂 𝐊 r 𝐋 (plusSeamCands X) 𝐄𝐱 𝐌𝐱 (𝐜𝐃) x, vD) ∈ varLetters (𝐜𝐃) 0 0 ∧
+        plusKappaRel X (plusRunBridge' (plusSeamCands X) (𝐫𝐓) (𝐫𝐃) root t tD fill ok) vD v := by
+  have hF := runRecordFacts H h
+  have hsh := H.concrete.pieces.outcome_tgtShape h
+  exact hvar_letterMap_run_c1 X H h t tD hroot fill ok rotateM closeM detachedM
+    (Record.seatStepsRun_run hF.value hF.noColour hF.rotLaws hF.seams hsh) hrotMap
+
+end SymPlGH.Paper.Section14Record

@@ -1,0 +1,79 @@
+module
+
+public import SymPlGH.Bridge.Rational.RationalNetworkBasicLPCompactCupMaximalSupportProgram
+public import SymPlGH.Bridge.Rational.RationalNetworkBasicLPCompactCupWitnessFromTrianglesProgram
+
+/-!
+# Costed compact cup LP support search from triangle data
+
+The input gives the compact network BLP table, edge and variable
+markers, ordered triangle triples, and signed triangle annotations.
+The printer constructs the rational coboundary source and its column
+schedule from those physical fields before running the exact
+maximal-support search.
+-/
+
+@[expose] public section
+
+namespace SymPlGH.Bridge
+
+open SymPlGH.Complexity
+open SymPlGH.Complexity.Structured
+
+abbrev N_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := natBitEncoding
+abbrev NL_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := listBitEncoding N_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev U_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := unitBitEncoding
+abbrev UL_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := listBitEncoding U_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev Q_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := ratBitEncoding
+abbrev QL_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := listBitEncoding Q_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev EndPair_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := prodBitEncoding N_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram N_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev TripleEncoding_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := prodBitEncoding EndPair_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram N_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev Triples_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := listBitEncoding TripleEncoding_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev WireEncoding_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := prodBitEncoding EndPair_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram Triples_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev Wires_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := listBitEncoding WireEncoding_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev OccurrencePart_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := prodBitEncoding UL_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram NL_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev MarginalPart_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := prodBitEncoding UL_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram Wires_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev RationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram.Compact := prodBitEncoding OccurrencePart_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram MarginalPart_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+open RationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev RationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram.Topology := prodBitEncoding UL_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram Triples_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev RationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram.TopologyWithVariables := prodBitEncoding Topology UL_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev RationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram.Data := prodBitEncoding Compact TopologyWithVariables
+abbrev Annotation_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := prodBitEncoding N_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram Q_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev Annotations_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := listBitEncoding Annotation_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev Input_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := prodBitEncoding Data Annotations_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+abbrev Output_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := optionBitEncoding QL_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+
+/-- Print the coboundary matrix from the ordered triangles and run
+the compact cup LP maximal-support program on the resulting packet. -/
+noncomputable def rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram :
+    Program
+      ((((List Unit × List ℕ) ×
+          (List Unit ×
+            List ((ℕ × ℕ) × List ((ℕ × ℕ) × ℕ)))) ×
+          ((List Unit × List ((ℕ × ℕ) × ℕ)) × List Unit)) ×
+        List (ℕ × ℚ))
+      (Option (List ℚ)) Input_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram Output_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram := by
+  let data := projectFirst Data Annotations_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+  let annotations := projectSecond Data Annotations_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram
+  let compact := (projectFirst Compact TopologyWithVariables).comp data
+  let topologyWithVariables :=
+    (projectSecond Compact TopologyWithVariables).comp data
+  let topology :=
+    (projectFirst Topology UL_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram).comp topologyWithVariables
+  let variableMarkers :=
+    (projectSecond Topology UL_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram).comp topologyWithVariables
+  let edgeMarkers := (projectFirst UL_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram Triples_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram).comp topology
+  let triangles := (projectSecond UL_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram Triples_rationalNetworkBasicLPCompactCupMaximalSupportFromTrianglesProgram).comp topology
+  let matrix := rationalCoboundaryAugmentedSourceProgram.comp topology
+  let schedule :=
+    rationalCoboundaryColumnScheduleProgram.comp edgeMarkers
+  let source := matrix.fanout schedule
+  let withMarkers := source.fanout edgeMarkers
+  let pairs := rationalCupPairsFromTrianglesProgram.comp triangles
+  let cupInput := withMarkers.fanout pairs
+  let annotatedCup := cupInput.fanout annotations
+  let extra := annotatedCup.fanout variableMarkers
+  exact rationalNetworkBasicLPCompactCupMaximalSupportProgram.comp
+    (compact.fanout extra)
+
+end SymPlGH.Bridge

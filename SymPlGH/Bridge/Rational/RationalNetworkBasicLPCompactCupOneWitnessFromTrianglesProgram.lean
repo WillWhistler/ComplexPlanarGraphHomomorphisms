@@ -1,0 +1,79 @@
+module
+
+public import SymPlGH.Bridge.Rational.RationalNetworkBasicLPCompactCupWitnessSearchProgram
+public import SymPlGH.Bridge.Rational.RationalNetworkBasicLPCompactCupWitnessFromTrianglesProgram
+
+/-!
+# Costed single cup LP witness from triangle data
+
+The input gives the compact network BLP table, edge and variable
+markers, ordered triangle triples, and signed triangle annotations.
+The printer constructs the rational coboundary source and its column
+schedule from those physical fields before running the exact
+single feasible-point search.
+-/
+
+@[expose] public section
+
+namespace SymPlGH.Bridge
+
+open SymPlGH.Complexity
+open SymPlGH.Complexity.Structured
+
+abbrev N_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := natBitEncoding
+abbrev NL_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := listBitEncoding N_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev U_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := unitBitEncoding
+abbrev UL_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := listBitEncoding U_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev Q_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := ratBitEncoding
+abbrev QL_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := listBitEncoding Q_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev EndPair_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := prodBitEncoding N_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram N_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev TripleEncoding_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := prodBitEncoding EndPair_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram N_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev Triples_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := listBitEncoding TripleEncoding_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev WireEncoding_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := prodBitEncoding EndPair_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram Triples_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev Wires_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := listBitEncoding WireEncoding_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev OccurrencePart_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := prodBitEncoding UL_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram NL_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev MarginalPart_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := prodBitEncoding UL_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram Wires_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev RationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram.Compact := prodBitEncoding OccurrencePart_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram MarginalPart_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+open RationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev RationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram.Topology := prodBitEncoding UL_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram Triples_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev RationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram.TopologyWithVariables := prodBitEncoding Topology UL_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev RationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram.Data := prodBitEncoding Compact TopologyWithVariables
+abbrev Annotation_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := prodBitEncoding N_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram Q_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev Annotations_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := listBitEncoding Annotation_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev Input_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := prodBitEncoding Data Annotations_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+abbrev Output_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := optionBitEncoding QL_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+
+/-- Print the coboundary matrix from the ordered triangles and run
+the compact cup LP one-witness program on the resulting packet. -/
+noncomputable def rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram :
+    Program
+      ((((List Unit × List ℕ) ×
+          (List Unit ×
+            List ((ℕ × ℕ) × List ((ℕ × ℕ) × ℕ)))) ×
+          ((List Unit × List ((ℕ × ℕ) × ℕ)) × List Unit)) ×
+        List (ℕ × ℚ))
+      (Option (List ℚ)) Input_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram Output_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram := by
+  let data := projectFirst Data Annotations_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+  let annotations := projectSecond Data Annotations_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram
+  let compact := (projectFirst Compact TopologyWithVariables).comp data
+  let topologyWithVariables :=
+    (projectSecond Compact TopologyWithVariables).comp data
+  let topology :=
+    (projectFirst Topology UL_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram).comp topologyWithVariables
+  let variableMarkers :=
+    (projectSecond Topology UL_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram).comp topologyWithVariables
+  let edgeMarkers := (projectFirst UL_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram Triples_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram).comp topology
+  let triangles := (projectSecond UL_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram Triples_rationalNetworkBasicLPCompactCupOneWitnessFromTrianglesProgram).comp topology
+  let matrix := rationalCoboundaryAugmentedSourceProgram.comp topology
+  let schedule :=
+    rationalCoboundaryColumnScheduleProgram.comp edgeMarkers
+  let source := matrix.fanout schedule
+  let withMarkers := source.fanout edgeMarkers
+  let pairs := rationalCupPairsFromTrianglesProgram.comp triangles
+  let cupInput := withMarkers.fanout pairs
+  let annotatedCup := cupInput.fanout annotations
+  let extra := annotatedCup.fanout variableMarkers
+  exact rationalNetworkBasicLPCompactCupWitnessSearchProgram.comp
+    (compact.fanout extra)
+
+end SymPlGH.Bridge

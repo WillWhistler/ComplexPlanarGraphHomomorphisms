@@ -1,0 +1,77 @@
+module
+
+public import SymPlGH.Evaluation.Symmetric.ExtrasCentralFunctor
+
+/-!
+# The comparisons of the inclusion of palettes are central for the half-braidings by the extras
+
+See Lemma 17.16. For objects `P`, `P'` of the palette of a unit component whose
+projections have total grade one, the tensor comparison of the inclusion into the palette with the extras is a
+morphism of the centre from the tensor product of the half-braidings by the extras to the half-braiding of `P ⊗ P'`
+(`paletteInclusion_μ_central`), and the unit comparison is one from the unit (`paletteInclusion_ε_central`): the
+argument of `extrasJμ` and `extrasJε` uses only the grades.
+-/
+
+@[expose] public section
+
+noncomputable section
+set_option autoImplicit false
+
+namespace SymPlGH.Evaluation.Symmetric.CodeOpeningData
+
+open CategoryTheory MonoidalCategory Idempotents
+open SymPlGH.Decision.Spaces SymPlGH.CompactOpening SymPlGH.ComplexDagger SymPlGH.Tensor.Opening
+
+variable {F₁ : Alphabet Unit} {Φ : TypedFamily F₁} {Kin : Structural.CodeOpeningInput Φ.passage}
+  {K : CodeOpeningData Φ Kin}
+
+attribute [local instance] openedMonoidal monoidal_opened_preadditive monoidal_opened_linear openedBraided
+  Extension.openedMonoidal₂ Extension.mapOMonoidal
+attribute [local instance] extended_congruence nullRel_whiskerStable component₂Preadditive
+  component₂Linear component₂Monoidal component₂MonoidalPreadditive component₂MonoidalLinear
+  to_component₂additive to_component₂linear toComponent₂Monoidal
+attribute [local instance] component_congruence component_whisker_stable componentPreadditive componentLinear
+  componentMonoidal componentBraided component_monoidal_preadditive component_monoidal_linear
+attribute [local instance] IdempotentCompletion.monoidal IdempotentCompletion.braided karoubiLinear
+  CompactOpening.karoubi_monoidal_preadditive CompactOpening.karoubi_monoidal_linear
+attribute [local instance] paletteProjectionMonoidal palette₂ProjectionMonoidal paletteInclusionMonoidal
+attribute [local instance] OpenedGrades.group OpenedGrades.fintype OpenedGrades.decEq
+attribute [local instance] to_ext_component_additive toExtComponentMonoidal
+  IdempotentCompletion.liftFunctorMonoidal
+
+variable {χ : K.ComponentDatum} (G : K.OpenedGrades χ) (hZ : ZeroGradePasses χ G)
+  {P P' : UnitPalette χ} (hP : P.obj.p ≫ (G.grades.projection 1).app P.obj.X = P.obj.p)
+  (hP' : P'.obj.p ≫ (G.grades.projection 1).app P'.obj.X = P'.obj.p)
+  (hPP' : (P ⊗ P').obj.p ≫ (G.grades.projection 1).app (P ⊗ P').obj.X = (P ⊗ P').obj.p)
+
+set_option maxHeartbeats 650000 in
+/-- **The tensor comparison of the inclusion of palettes is central** for the half-braidings by the extras of objects
+of total grade one. -/
+theorem paletteInclusion_μ_central (U : UnitPalette₂ χ) :
+    (Functor.LaxMonoidal.μ (paletteInclusion χ) P P' ▷ U) ≫ ((extrasHalfBraiding G hZ (P ⊗ P') hPP').β U).hom =
+      ((Center.tensorObj (extrasCentral G hZ P hP) (extrasCentral G hZ P' hP')).2.β U).hom ≫
+        (U ◁ Functor.LaxMonoidal.μ (paletteInclusion χ) P P') := by
+  apply ObjectProperty.hom_ext
+  apply Karoubi.hom_ext
+  change ((Functor.LaxMonoidal.μ (paletteInclusion χ) P P').hom.f ⊗ₘ U.obj.p) ≫ hbQ₂ (P ⊗ P') U =
+    (((((toExtComponent χ).map P.obj.p ⊗ₘ (toExtComponent χ).map P'.obj.p) ⊗ₘ U.obj.p) ≫ (α_ _ _ _).hom) ≫
+        (((toExtComponent χ).map P.obj.p ⊗ₘ hbQ₂ P' U) ≫
+        ((((toExtComponent χ).map P.obj.p ⊗ₘ (U.obj.p ⊗ₘ (toExtComponent χ).map P'.obj.p)) ≫ (α_ _ _ _).inv) ≫
+        ((hbQ₂ P U ⊗ₘ (toExtComponent χ).map P'.obj.p) ≫
+        (((U.obj.p ⊗ₘ (toExtComponent χ).map P.obj.p) ⊗ₘ (toExtComponent χ).map P'.obj.p) ≫ (α_ _ _ _).hom)))))
+        ≫
+      (U.obj.p ⊗ₘ (Functor.LaxMonoidal.μ (paletteInclusion χ) P P').hom.f)
+  rw [paletteInclusion_μ_f]
+  unfold hbQ₂
+  have ct := cQ₂_tensor_left P.obj.p P'.obj.p G hZ hP P.obj.idem P.property hP' P'.obj.idem P'.property (ambU U)
+  have key := corner_leftTensor_full (toExt_idem _ P.obj.idem) (toExt_idem _ P'.obj.idem)
+    U.obj.idem (cQ₂_absorb_left _ P.obj.idem (ambU U)) (cQ₂_absorb_right _ P.obj.idem (ambU U))
+    (hbQ₂_pass G hZ P hP U) (cQ₂_absorb_left _ P'.obj.idem (ambU U))
+    (cQ₂_absorb_right _ P'.obj.idem (ambU U)) (hbQ₂_pass G hZ P' hP' U)
+  have ct' : cQ₂ (P ⊗ P').obj.p (ambU U) =
+      leftTensorPassageHom (cQ₂ P.obj.p (ambU U)) (cQ₂ P'.obj.p (ambU U)) := ct.symm
+  rw [ct']
+  simp only [Category.assoc]
+  exact key
+
+end SymPlGH.Evaluation.Symmetric.CodeOpeningData

@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "CertifiedSymPlGH.encodeNat_injective",
+    "CertifiedSymPlGH.encodeValue_injective",
+    "CertifiedSymPlGH.encodePlaneInput_injective",
+    "CertifiedSymPlGH.presentationCoverage",
+    "CertifiedSymPlGH.dichotomy",
+    "CertifiedSymPlGH.decidability",
+    "CertifiedSymPlGH.theoremA",
+    "CertifiedSymPlGH.theoremB",
+    "CertifiedSymPlGH.theoremC",
+    "CertifiedSymPlGH.theoremD",
+    "CertifiedSymPlGH.theoremE"
+  ],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

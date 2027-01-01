@@ -1,0 +1,350 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: An effective dichotomy for complex-weighted planar graph homomorphisms
+  description: >-
+    Lean 4 formalization of Theorems A–E and all 545 numbered statements of
+    the paper, with the theorems of the literature on which they rest.
+    Counting weighted homomorphisms from planar graphs to a fixed symmetric
+    matrix of algebraic numbers is in FP or #P-hard, by a criterion on the
+    blocks of the matrix and the finite type of their Hadamard parts.
+    The criterion, membership in FP and #P-hardness are decidable from a
+    finite rational code of the matrix. The development also proves the form
+    of a block with its value formula, the complexity of twinned Hadamard
+    matrices, the decidability of their finite type, and a polynomial-time
+    algorithm for every matrix of finite type.
+  authors: [William Whistler]
+  responsible_maintainers: [William Whistler]
+  license: Apache-2.0
+
+sources:
+  - title: An effective dichotomy for complex-weighted planar graph homomorphisms
+    authors: [William Whistler]
+    id: https://arxiv.org/abs/XXXX.XXXXX
+    type: paper
+    location: Theorems A–E and all 545 numbered statements
+    relationship: formalizes
+    author_endorsement: participated
+
+related_formalizations:
+  - id: https://github.com/leanprover-community/mathlib4
+    relationship: builds-on
+  - id: https://github.com/liuchliuch/planar-homomorphisms-lean
+    relationship: builds-on
+    note: >-
+      The multigraph, plane-drawing and graph-code interfaces of the statement
+      and the PlanarHom library, with the planar nonnegative dichotomy.
+  - id: https://github.com/rwst/Subspace-Theorems
+    relationship: builds-on
+    note: The ArithmeticHeights and DiophantineApproximation modules, with the unit equation theorem.
+  - id: https://github.com/alonamaloh/schoenflies-lean
+    relationship: builds-on
+    note: The Schoenflies modules, with the Jordan–Schoenflies theorem.
+  - id: https://github.com/TauCetiProject/TauCeti
+    relationship: builds-on
+    note: Primitive-recursion and list-section lemmas in SymPlGH/Decision/Lists and SymPlGH/Decision/Wire.
+  - id: https://github.com/openai/math
+    relationship: builds-on
+    note: The Pfaffian block expansion and row calculus in SymPlGH/Algorithm/Pfaffian.
+
+classification:
+  msc2020: [68Q17, 05C60, 05C10, 15B34, 82B20]
+
+status:
+  scope: >-
+    The development covers Theorems A–E and all 545 numbered statements of
+    the paper. The benchmark states the dichotomy for every exact
+    presentation of a symmetric algebraic matrix, with polynomial-time
+    adaptive exact Turing hardness, and the decidability of the dichotomy
+    by a computable classifier on finite rational codes of presentations.
+    It also states the existence of a presentation for every algebraic
+    matrix, the injectivity of the natural-number, field-value and
+    plane-input encodings, and Theorems A–E. Theorem A gives the
+    classification by the criterion and the decidability of the criterion,
+    of membership in FP and of #P-hardness. Theorem B gives hardness without
+    a normal form, the value formula and the reductions between a block and
+    its Hadamard parts. Theorem C gives the complexity of twinned Hadamard
+    matrices, Theorem D the decidability of their finite type, and Theorem E
+    a polynomial-time algorithm for every matrix of finite type.
+    The library proves the planar nonnegative dichotomy, the nonnegative
+    dichotomy on all graphs, the dichotomy for planar Boolean #CSP, the unit
+    equation theorem over number fields and the Jordan–Schoenflies theorem.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: CertifiedSymPlGH.encodeNat_injective
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: CertifiedSymPlGH.encodeValue_injective
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: CertifiedSymPlGH.encodePlaneInput_injective
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: CertifiedSymPlGH.presentationCoverage
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: CertifiedSymPlGH.dichotomy
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: CertifiedSymPlGH.decidability
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: CertifiedSymPlGH.theoremA
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: CertifiedSymPlGH.theoremB
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: CertifiedSymPlGH.theoremC
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: CertifiedSymPlGH.theoremD
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: CertifiedSymPlGH.theoremE
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: SymPlGH.Assembly.Final.statements
+      file: SymPlGH/Assembly/Final.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: SymPlGH.Classification.theoremA
+      file: SymPlGH/Paper/Classification/Theorems.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: SymPlGH.Paper.theorem_40_1
+      file: SymPlGH/Paper/BlockAlgorithmHadamardPart.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: SymPlGH.Paper.theorem_45_2_printed
+      file: SymPlGH/Paper/FiniteDisjunctionPrinted.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: PlanarHom.MainDichotomyScope.theorem13
+      file: PlanarHom/MainDichotomiesClosed.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: SymPlGH.Bridge.caiFuPlanarBooleanCSPDichotomy_printed
+      file: SymPlGH/Paper/PrintedForms/BooleanCSPPrinted.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: NumberField.finite_setOf_sum_mem_eq_one
+      file: DiophantineApproximation/UnitEquationSeveral.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+    - declaration: Schoenflies.jordan_schoenflies_unconditional
+      file: Schoenflies/UnconditionalSchoenflies.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      models: [Claude Opus 5.5]
+      framework: Claude Code
+      tool_setup: Parallel agents, Lean elaboration, Lake builds, and Lean Comparator.
+      prompting_notes: >-
+        The paper's author directed the work using a formalization plan and
+        fixed benchmark statements. Agents developed and checked proofs against
+        those statements and used Lean's feedback to revise them.
+    - method: agent
+      models: [GPT-6.3 Astra]
+      framework: Codex
+      tool_setup: Parallel agents, Lean elaboration, Lake builds, and Lean Comparator.
+      prompting_notes: >-
+        The paper's author directed the work using a formalization plan and
+        fixed benchmark statements. Agents developed and checked proofs against
+        those statements and used Lean's feedback to revise them.
+
+fidelity:
+  divergences: >-
+    A matrix is given by an exact presentation: a number field with rational
+    coordinates, an embedding into the algebraic closure of the rationals,
+    and the entries in that field. Values are output in rational
+    coordinates, and the dichotomy is stated for every presentation. Inputs
+    are explicit multigraph codes with a unary vertex count and a promise of
+    a crossing-free plane drawing. Polynomial time and hardness are stated for
+    Mathlib's multi-stack Turing machines on these encodings, #P is defined
+    by polynomial-time certificate verifiers, and hardness uses
+    polynomial-time adaptive exact Turing reductions. The dichotomy does not
+    select the alternative that holds for a given matrix; Theorem A does.
+    The classifier is a computable function on finite rational codes of
+    presentations, which contain the coordinates of the unit, of the
+    products of the basis vectors and of the matrix entries, and not the
+    embedding.
+
+    Finite type is asked at every number of terminals, zero included. The
+    value of a gadget with sides is extended by zero to all tuples of
+    colours, and declarations of sides with two adjacent vertices on one
+    side are admitted, with value zero. The sign vector of twins is free at
+    a vanishing degree, and the profile vector is a function on all
+    algebraic numbers. The order zero is admitted, the reductions of
+    Theorem B(3) may relate presentations over two number fields, and the
+    problem of a bipartite block with matrix B is that of its symmetric
+    matrix with the rows first. Table 99 in Section 53.13 of the paper lists
+    these differences of form with the reasons why the statements agree.
+
+review:
+  status: self-assessed
+  notes: >-
+    Lean Comparator matches the eleven declarations of Solution.lean with
+    their statements in Challenge.lean, replays their proofs in the Lean
+    kernel, and permits only propext, Classical.choice and Quot.sound.
+
+alignment:
+  namespace: CertifiedSymPlGH
+  statements:
+    - source: Theorem A
+      lean: CertifiedSymPlGH.theoremA
+      module: Solution
+      status: proved
+    - source: Theorem B
+      lean: CertifiedSymPlGH.theoremB
+      module: Solution
+      status: proved
+    - source: Theorem C
+      lean: CertifiedSymPlGH.theoremC
+      module: Solution
+      status: proved
+    - source: Theorem D
+      lean: CertifiedSymPlGH.theoremD
+      module: Solution
+      status: proved
+    - source: Theorem E
+      lean: CertifiedSymPlGH.theoremE
+      module: Solution
+      status: proved
+    - source: The dichotomy, a consequence of Theorem A (Section 53.6)
+      lean: [CertifiedSymPlGH.presentationCoverage, CertifiedSymPlGH.dichotomy]
+      module: Solution
+      status: proved
+    - source: Theorem 39.4
+      lean: CertifiedSymPlGH.decidability
+      module: Solution
+      status: proved
+    - source: Theorem 2.4
+      lean:
+        - PlanarHom.MainDichotomyScope.theorem11
+        - PlanarHom.MainDichotomyScope.theorem13
+      module: PlanarHom.MainDichotomiesClosed
+      status: proved
+    - source: Theorem 2.5
+      lean: SymPlGH.Problem.GraphMatrix.bgRealizedAdaptiveHardSource
+      module: SymPlGH.Problem.GraphMatrixBG.GraphMatrixBGUnconditionalHardSource
+      status: proved
+    - source: Theorem 2.6
+      lean: SymPlGH.Bridge.caiFuPlanarBooleanCSPDichotomy_printed
+      module: SymPlGH.Paper.PrintedForms.BooleanCSPPrinted
+      status: proved
+    - source: Theorem 3.3
+      lean: SymPlGH.Paper.FiniteType.zeroFree_frt_iff
+      module: SymPlGH.Paper.FiniteType.ZeroFree
+      status: proved
+    - source: Theorem 4.1
+      lean: SymPlGH.Paper.NormalForm.theorem_4_1
+      module: SymPlGH.Paper.Section4ValueEveryPart
+      status: proved
+    - source: Theorem 5.1
+      lean: SymPlGH.GHStatement.fp_requestedSpinIsingValue
+      module: SymPlGH.Problem.Ising.IsingSpinSiteCorrectness
+      status: proved
+    - source: Theorem 7.1
+      lean:
+        - SymPlGH.Paper.finiteType_iff_ordinaryFRT
+        - SymPlGH.Paper.finiteTypeBlock_iff_sortedFRT
+      module: SymPlGH.Paper.Statement.Gadget
+      status: proved
+    - source: Theorem 8.8
+      lean: SymPlGH.Paper.AllGraphs.realHadamard_allGraphs_hard
+      module: SymPlGH.Paper.PrintedForms.AllGraphsPrinted
+      status: proved
+    - source: Theorem 12.10
+      lean: SymPlGH.Evaluation.Summation.CommonEvaluation.exists_program
+      module: SymPlGH.Evaluation.Summation.Common
+      status: proved
+    - source: Theorems 14.1 and 15.1
+      lean:
+        - SymPlGH.Paper.EvenInFP.evenCyclicEvaluators
+        - SymPlGH.Paper.EvenInFP.oddWeightCyclicEvaluators
+      module: SymPlGH.Paper.Section14EvenInFP
+      status: proved
+    - source: Theorem 17.1
+      lean: SymPlGH.Evaluation.Ordinary.hasPolynomialTimeAlgorithm_of_oddMoment
+      module: SymPlGH.Evaluation.Ordinary.Normal
+      status: proved
+    - source: Theorem 25.7
+      lean: SymPlGH.Paper.hard_of_not_hasNormalForm
+      module: SymPlGH.Paper.NormalForm.Hardness
+      status: proved
+    - source: Theorem 26.7
+      lean: SymPlGH.Paper.Section26.theorem_26_7_printed
+      module: SymPlGH.Paper.Section26PumpPrinted
+      status: proved
+    - source: Theorem 27.1
+      lean: SymPlGH.Paper.Standalone.cubeCSP_dichotomy_strictIsing_atoms
+      module: SymPlGH.Paper.Standalone.CubeDichotomy
+      status: proved
+    - source: Theorem 29.1
+      lean: SymPlGH.Hardness.Sorted.sortedNecessity
+      module: SymPlGH.Hardness.Sorted.SortedNecessityClosed
+      status: proved
+    - source: Theorem 30.1
+      lean: SymPlGH.Hardness.Ordinary.ordinaryNecessity
+      module: SymPlGH.Hardness.Ordinary.OrdinaryNecessityClosed
+      status: proved
+    - source: Theorem 39.1
+      lean: [SymPlGH.Paper.recognition_symmetric, SymPlGH.Paper.recognition_block]
+      module: SymPlGH.Paper.Statement.Recognition
+      status: proved
+    - source: Theorem 39.3
+      lean: SymPlGH.Paper.exists_criterionTest
+      module: SymPlGH.Paper.AutomorphismUnconditional
+      status: proved
+    - source: Theorem 39.5, the fast decider
+      lean: SymPlGH.Decision.DecidabilityStatement.exists_fast_decider
+      module: SymPlGH.Assembly.CollapseCorollaries
+      status: proved
+    - source: Theorem 39.5, the hard decider
+      lean: SymPlGH.Decision.DecidabilityStatement.exists_hard_decider
+      module: SymPlGH.Assembly.Separation
+      status: proved
+    - source: Theorem 40.1
+      lean: SymPlGH.Paper.theorem_40_1
+      module: SymPlGH.Paper.BlockAlgorithmHadamardPart
+      status: proved
+    - source: Theorem 45.2
+      lean: SymPlGH.Paper.theorem_45_2_printed
+      module: SymPlGH.Paper.FiniteDisjunctionPrinted
+      status: proved
+
+acknowledgements: >-
+  The development uses Mathlib and includes modules from
+  planar-homomorphisms-lean, Subspace-Theorems, schoenflies-lean,
+  TauCeti and the OpenAI mathematics sources. The included
+  third-party sources retain their license notices in licenses/ and
+  third_party/.

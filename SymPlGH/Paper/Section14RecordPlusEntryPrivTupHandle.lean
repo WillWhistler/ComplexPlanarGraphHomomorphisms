@@ -1,0 +1,338 @@
+module
+
+public import SymPlGH.Paper.Section14RecordPlusEntryPrivTupRec
+public import SymPlGH.Paper.Section14RecordPlusEntryPrivWalkHandleGates
+public import SymPlGH.Paper.Section14RecordPlusEntryTupleCouponSel
+public import SymPlGH.Paper.Section14RecordPlusEntryPrivWalkRootKeepsLeaf
+public import SymPlGH.Even.Direct.StripDualStarts
+public import SymPlGH.Even.Direct.MarksReadingDual
+
+/-!
+# The premises of the data of an entry of `D⁺` at a tuple: the word handle of the private walk (Lemma 14.37)
+
+At the kit, the word handle of the walk of the private expression at the typed datum of `D⁺` represents the typed
+images of the word nodes the walk reaches (`kit_hHO`, in the form of the premise `hHO` of `PlusTupKitRec`): the tables
+of the entries hold the bank and leaf rows with the coupon selections of the typed datum, the caps carry and the cups
+of lines do not, the probe tables represent the gates of the transports (the family `Gx` of the tables lists the gates,
+`plusGateFam`), the identities, the read rows and the strip banks, and the reading of the marks keeps its starts at
+dual letters. The conditions of the walk at its frames give the shapes of the oracle values, the transports among the
+table entries, the caps off the rails and the inputs at their oracle words.
+-/
+
+@[expose] public section
+
+noncomputable section
+set_option autoImplicit false
+
+namespace SymPlGH.Paper.Section14Record
+
+
+open SymPlGH.Record.Direct SymPlGH SymPlGH.CopyPartition SymPlGH.Evaluation.Frames SymPlGH.Evaluation.Odd.Record
+  SymPlGH.Even.Record SymPlGH.TwoSorted FieldReaderCycle SymPlGH.NativeOwner SymPlGH.Complexity
+  SymPlGH.Complexity.Structured SymPlGH.Problem.CaiChen SymPlGH.Paper.Section14RecordKit SymPlGH.Evaluation.Summation
+  SymPlGH.UnitEquation SymPlGH.Record SymPlGH.Core SymPlGH.Bridge
+open PlanarCounting.Statement (ExactFieldPresentation)
+open SymPlGH.Record.Direct.CompileProg (NB BB PB)
+open SymPlGH.Evaluation.Odd.Record.EvenProg (LedgerOps Tok WEnvL wenvLBits WFrame wgFrBits LiftSt liftStBits colBits
+  permsBits swBits occKeyLBits slotLBits idColLetterBits TDBase tdBaseBits)
+open scoped BigOperators
+
+variable {q : ℕ} [Nonempty (Fin q)] {period phasePeriod : ℕ} {P₀ : Presentation q q} {R₀ : ResiduePalette P₀}
+  {D : FramedProductData P₀ R₀}
+  {L : NativeUniformCodeModel (P := D.presentation) D.residuePalette false
+    (Function.Embedding.mk Sum.inl Sum.inl_injective : Fin q ↪ Fin q ⊕ Fin q) D.presentation.field.complexEmbedding}
+  {T : NativeUniformCodeModel (P := D.presentation) D.residuePalette true
+    (FieldReaderCycle.rightCarryColour q q) D.presentation.field.complexEmbedding}
+  {DL : NativeBankShoreData L} {DR : NativeBankShoreData T} {C : D.RightEntranceCarriers DR.control period phasePeriod}
+  (X : RouteEntrance D DL DR C) [Fintype (ClassVariant D DL DR C)] [DecidableEq (ClassVariant D DL DR C)]
+  (B : KitBlocks X) (V : KitBanks B)
+  {mG : ℕ} (Gx : Fin mG → Σ u v, OExpr (plusTDatum X (routeTyping X) (kitExtra X B V)).signature u v)
+  (Γ : Type) [CommGroup Γ] [Fintype (CommGroup.torsion Γ)] (k : ℕ)
+  (val : ScalarLedger Γ k →* (routeLetters X).K.Kˣ)
+  (hval : ∀ c ∈ plusEntryF X (routeTyping X) (kitExtra X B V) Gx,
+    ∃ g, ((val g : (routeLetters X).K.Kˣ) : (routeLetters X).K.K) = c)
+  {Ctx : Type} (cb : BitEncoding Ctx) (wsOf : Ctx → WordProgram)
+  (cOf : Ctx → CExpr (plusRD X (routeTyping X) (kitExtra X B V)).signature)
+  (exprDecoP : Program Ctx (CExpr (plusRD X (routeTyping X) (kitExtra X B V)).signature × DecoProgram) cb
+    (prodBitEncoding compressBits decoProgramBits))
+  (letterP : Program (ℕ × Bool) ℕ PB NB)
+  (letter_run : ∀ x, letterP.run x = ((datumExpansionAt (plusLo X (routeTyping X) (kitExtra X B V))
+    ((plusCore X (routeTyping X) (kitExtra X B V)).lo_dual_datum (f := rangeSection (routeLetters X).K)
+      (conj := starRingEnd (routeLetters X).K.K)) (routeRail X) (plusIslandTableI X B V)).letterOf x).val)
+
+set_option quotPrecheck false
+set_option hygiene false
+
+/-- The typing of the route. -/
+local notation "𝐑" => routeTyping X
+/-- The keys of the kit. -/
+local notation "𝐱" => kitExtra X B V
+/-- The core kinds of the island labels of the route. -/
+local notation "𝐤" => routeCoreOf (routeTable X (routeTyping X)) (routeTable X (routeTyping X)).islandLabel
+
+
+
+
+/-- The lift group. -/
+local notation "𝐇" => Equiv.Perm (ClassVariant D DL DR C)
+/-- The typed datum of the expansion. -/
+local notation "𝐑𝐓" => plusTDatum X 𝐑 𝐱
+/-- The section of the field of the letters. -/
+local notation "𝐟" => rangeSection (routeLetters X).K
+/-- The conjugation of the field of the letters. -/
+local notation "𝐜" => starRingEnd (routeLetters X).K.K
+/-- The lifted letters of the expansion on the letters of its untyped datum. -/
+local notation "𝐓𝐋𝐔" => routeLiftedU (plusTD X 𝐑 𝐱) (rangeSection (routeLetters X).K)
+  (starRingEnd (routeLetters X).K.K) (routePerm X) (plusCore X 𝐑 𝐱)
+/-- The readers of the letters of the datum of the expansion. -/
+local notation "𝐫𝐝" => fun a => (plusRD X 𝐑 𝐱).readerCount a
+/-- The readers of the typed letters at the lifts. -/
+local notation "𝐡𝐫" => fun l a => plusTD_readerCount_lifted X 𝐑 𝐱 (rangeSection (routeLetters X).K)
+  (starRingEnd (routeLetters X).K.K) (routePerm X) l a
+/-- The matrices of the coupons of the datum of the expansion. -/
+local notation "𝐦𝐚𝐭" => routeMat (plusCore X 𝐑 𝐱) (rangeSection (routeLetters X).K) (starRingEnd (routeLetters X).K.K)
+/-- The number of labels. -/
+local notation "𝐝" => textLabelCount (plusTDatum X 𝐑 𝐱)
+/-- The code of the lists by the labels. -/
+local notation "𝐜𝐨𝐝𝐞" => textLabelCode (plusTDatum X 𝐑 𝐱)
+/-- The datum letters of the expansion are dual to their duals. -/
+local notation "𝐡𝐝₀" => (plusCore X 𝐑 𝐱).lo_dual_datum (f := rangeSection (routeLetters X).K)
+  (conj := starRingEnd (routeLetters X).K.K)
+local notation "𝐗" => datumExpansionAt (plusLo X 𝐑 𝐱) ((plusCore X 𝐑 𝐱).lo_dual_datum
+  (f := rangeSection (routeLetters X).K) (conj := starRingEnd (routeLetters X).K.K)) (routeRail X)
+  (plusIslandTableI X B V)
+/-- The chosen tables. -/
+local notation "𝐓𝐛" => plusTabsAt X 𝐑 𝐱 Gx val hval
+/-- The chosen probe tables. -/
+local notation "𝐏𝐭" => plusPtAt X 𝐑 𝐱 Gx val hval
+/-- The chosen read tables. -/
+local notation "𝐑𝐝" => plusRdAt X 𝐑 𝐱 Gx val hval
+/-- The action of the twists on the slot permutations. -/
+local notation "𝐚𝐜𝐭" => copySlotConj (routeSort X) (slotCount_relabel_of_full (routeSort X) (routeCodes X)
+  (routeSort_full X))
+/-- The program of the domain of an entry. -/
+local notation "𝐝𝐨𝐦" => plusDomP (𝐓𝐋𝐔) (datumExpansionAt (plusLo X 𝐑 𝐱) 𝐡𝐝₀ (routeRail X) (plusIslandTableI X B V))
+      letterP letter_run (𝐫𝐝) (𝐜𝐨𝐝𝐞)
+  (fun k ρ => (𝐑𝐓).LiftNatural (plusTD_laws X 𝐑 𝐱) (𝐓𝐋𝐔).dim (𝐓𝐋𝐔).σ ((𝐓𝐋𝐔).passage (plusTD_laws X 𝐑 𝐱)) (𝐦𝐚𝐭)
+    (plusTwist X 𝐑 𝐱) ρ k) exprDecoP
+
+/-- The table of the route. -/
+local notation "𝕋" => routeTable X (routeTyping X)
+
+variable (NT : NodeTables (plusRD X 𝐑 𝐱).signature)
+
+/-- The island data of the kit. -/
+local notation "𝐃𝐩" => plusIslandC X B V NT
+
+section Open
+
+attribute [local irreducible] plusCore plusTD
+
+/-- The typed letters. -/
+local notation "𝐭𝐥" => routeTypedLetter (routeKeyData X 𝐑).names (routePerm X)
+
+/-- The word program of the decorated program of the input. -/
+local notation "𝐖𝐒" => eraseDecorated (exprDecoP.run x).2
+/-- The typed decorated program of the input. -/
+local notation "𝐏𝐓" => typedDecoProgram 𝐓𝐋𝐔 (plusLo X 𝐑 𝐱) 𝐭𝐥 (exprDecoP.run x).2
+/-- The reading at the typed datum of the input and the tuple. -/
+local notation "𝐃𝐓" => tdReading (marksReading (plusLo X 𝐑 𝐱) slot0 (marksProgram.run (x, ys)) ys vals₀)
+  (plusTD X 𝐑 𝐱).lo (routeUntyped X 𝐑) (plusUntyped_readerCountT X 𝐑 𝐱) (fun h => (vzP.run (x, ys)).getD h 1)
+  (exprDecoP.run x).2 (plusAct X 𝐑 𝐱) (fun i => (kappaP.run (x, ys)).getD i 1)
+/-- The turn oracle of the tuple. -/
+local notation "𝐎𝐫" => plusTupOr X 𝐑 𝐱 (plusIslandTableI X B V) (routeRail X) cb exprDecoP turnsProgram tvP leafFP x ys
+/-- The input oracle of the tuple. -/
+local notation "𝐈𝐫" => plusTupIr X 𝐑 𝐱 (plusIslandTableI X B V) (routeRail X) cb exprDecoP insP ivProgram x ys
+/-- The word coordinates of the turns. -/
+local notation "𝐰𝐩" => turnCoords 𝐗 (letterCupOf (plusLo X 𝐑 𝐱) 𝐡𝐝₀) 𝐖𝐒
+/-- The program of the typed letters. -/
+local notation "𝐭𝐥𝐏" => routeTypedLetterProgram (routeKeyData X 𝐑).names (routePerm X)
+/-- The leaf program of the tables. -/
+local notation "𝐥𝐟𝐏" => routeLeafTDP (𝐓𝐛) (plusWL X 𝐑 𝐱) (EvenProg.scalarLedgerOps Γ k)
+/-- The carrying coupons of the typed datum. -/
+local notation "𝐜𝐫" => plusCarriesT X 𝐑 𝐱 (plusCarries X 𝐑 𝐱) (plusSmT X 𝐑 𝐱)
+/-- The leaves of the typed datum. -/
+local notation "𝐥𝐟" => plusLeafTD X 𝐑 𝐱 𝐓𝐛
+/-- The fallback of the read cups. -/
+local notation "𝐜𝐮𝐩𝐅" => plusCupFbP X 𝐑 𝐱 (𝐓𝐛) (EvenProg.scalarLedgerOps Γ k) (plusCarriesT X 𝐑 𝐱 (plusCarries X 𝐑 𝐱)
+  (plusSmT X 𝐑 𝐱)) (plusTD X 𝐑 𝐱).lo ((plusTD X 𝐑 𝐱).lo_dual_datum (f := 𝐟) (conj := 𝐜)) (fun _ _ _ => none)
+/-- The fallback of the read caps. -/
+local notation "𝐜𝐚𝐩𝐅" => plusCapFbP X 𝐑 𝐱 (𝐓𝐛) (EvenProg.scalarLedgerOps Γ k) (plusCarriesT X 𝐑 𝐱 (plusCarries X 𝐑 𝐱)
+  (plusSmT X 𝐑 𝐱)) (plusTD X 𝐑 𝐱).lo ((plusTD X 𝐑 𝐱).lo_dual_datum (f := 𝐟) (conj := 𝐜)) (plusTD_capsForced X 𝐑 𝐱)
+  (fun _ _ _ => none)
+/-- The fallback of the transports. -/
+local notation "𝐭𝐫𝐅" => plusTrFbStrandP X 𝐑 𝐱 𝐓𝐛 (EvenProg.scalarLedgerOps Γ k) (plusStateTpS X 𝐑 𝐱)
+  (plusStateTpS_input X 𝐑 𝐱) (plusStateTpS_output X 𝐑 𝐱) (plusCouponOutS X 𝐑 𝐱) 𝐜𝐫 𝐥𝐟
+/-- The weight of the fallbacks. -/
+local notation "𝐅𝐖" => plusFbStrandW X 𝐑 𝐱 𝐓𝐛 (EvenProg.scalarLedgerOps Γ k) (plusStateTpS X 𝐑 𝐱)
+  (plusStateTpS_input X 𝐑 𝐱) (plusStateTpS_output X 𝐑 𝐱) (plusCouponOutS X 𝐑 𝐱) 𝐜𝐫 𝐥𝐟 (plusTD_capsForced X 𝐑 𝐱)
+/-- The base program of the walk at the programs of the values, twists, marks, oracle tables and leaf flags. -/
+local notation "𝐁𝐏" => plusBaseP 𝐓𝐛 (EvenProg.scalarLedgerOps Γ k) (plusGl X 𝐑) 𝐜𝐨𝐝𝐞 (plusTrStrandP X 𝐑) 𝐥𝐟𝐏
+  (routeLeafTDLK (𝐓𝐛) (plusWL X 𝐑 𝐱) (EvenProg.scalarLedgerOps Γ k)) 𝐜𝐮𝐩𝐅 𝐜𝐚𝐩𝐅 (plusClStrandP X 𝐑 𝐱) 𝐭𝐫𝐅 𝐅𝐖 Ks
+    (𝐃𝐩.keyK (routeRail X)) 𝐓𝐋𝐔 𝐡𝐫 𝐗 letterP letter_run 𝐭𝐥 𝐭𝐥𝐏 (fun y l =>
+      routeTypedLetterProgram_run (routeKeyData X 𝐑).names (routePerm X) (routeDatumAt X 𝐑) y l) (plusAct X 𝐑 𝐱) slot0 loProgram cb
+    exprDecoP vzP kappaP marksProgram turnsProgram insP tvP ivProgram leafFP
+
+
+/-- The decorated program of the input. -/
+local notation "𝐏𝟎" => (exprDecoP.run x).2
+/-- The reading of the marks of the variables at the tuple. -/
+local notation "𝐃𝟎" => marksReading (plusLo X 𝐑 𝐱) slot0 (marksProgram.run (x, ys)) ys vals₀
+/-- The values of the decorations. -/
+local notation "𝐯𝐳" => fun h => (vzP.run (x, ys)).getD h 1
+/-- The twists of the decorations. -/
+local notation "𝛋" => fun i => (kappaP.run (x, ys)).getD i 1
+/-- The environment of the walk at the base. -/
+local notation "𝐞𝐧𝐯" => ((((exprDecoP.run x).1.tokens, EvenProg.recsOf (textLabelCode (plusRD X 𝐑 𝐱))
+  (eraseDecorated 𝐏𝟎) [] (exprDecoP.run x).1 0 0), ys), ((EvenProg.liftRecsOf 𝐓𝐋𝐔 𝐗 (eraseDecorated 𝐏𝟎)
+    𝐜𝐨𝐝𝐞 (plusAct X 𝐑 𝐱) ys (exprDecoP.run x).1 0, wordPermTable 𝐓𝐋𝐔 𝐗 (eraseDecorated 𝐏𝟎)),
+      (𝐁𝐏).run (x, ys)))
+set_option maxRecDepth 8000
+/-- The facts of the environment of the walk at the base. -/
+local notation "𝐄𝐅" => plusEnvFacts 𝐓𝐛 (EvenProg.scalarLedgerOps Γ k) (plusGl X 𝐑) (plusRD X 𝐑 𝐱) 𝐇 𝐝 𝐓𝐋𝐔
+  (routeUntyped X 𝐑) 𝐗 letterP letter_run 𝐜𝐨𝐝𝐞 (textLabelCode (plusRD X 𝐑 𝐱)) (plusAct X 𝐑 𝐱) 𝐭𝐥
+  (plusTD X 𝐑 𝐱).lo 𝐃𝟎 (plusUntyped_readerCountT X 𝐑 𝐱) 𝐯𝐳 𝛋 (plusWord_hmate X 𝐑 𝐱) (plusWord_hdual X 𝐑 𝐱)
+  (plusWord_hlo X 𝐑 𝐱) (plusUntyped_loT X 𝐑 𝐱) 𝐏𝟎 (exprDecoP.run x).1 ys ((𝐁𝐏).run (x, ys))
+  (EvenProg.envLP_run ..) Ks
+  (plusBaseCtx_plusBaseP 𝐓𝐛 (EvenProg.scalarLedgerOps Γ k) (plusGl X 𝐑) 𝐜𝐨𝐝𝐞 (plusTrStrandP X 𝐑) 𝐥𝐟𝐏
+    (routeLeafTDLK (𝐓𝐛) (plusWL X 𝐑 𝐱) (EvenProg.scalarLedgerOps Γ k)) 𝐜𝐮𝐩𝐅 𝐜𝐚𝐩𝐅 (plusClStrandP X 𝐑 𝐱) 𝐭𝐫𝐅 𝐅𝐖 Ks
+    (𝐃𝐩.keyK (routeRail X))
+    𝐓𝐋𝐔 𝐡𝐫 𝐗 letterP letter_run 𝐭𝐥 𝐭𝐥𝐏 (fun y l => routeTypedLetterProgram_run (routeKeyData X 𝐑).names (routePerm X)
+      (routeDatumAt X 𝐑) y l) (plusAct X 𝐑 𝐱) slot0 loProgram cb exprDecoP vzP kappaP marksProgram
+    turnsProgram insP tvP ivProgram leafFP hlo (plusUntyped_readerCountT X 𝐑 𝐱) (plusWord_hlo X 𝐑 𝐱) (plusUntyped_loT X 𝐑 𝐱)
+    (plusWord_hdual X 𝐑 𝐱) (plusWord_hmate X 𝐑 𝐱) hKs vals₀ x ys)
+/-- The condition of the walk at the nodes of the island cores. -/
+local notation "𝐐𝐨" => privQo 𝐃𝐩 𝐫𝐝 (plusAct X 𝐑 𝐱) 𝐏𝐓 𝐃𝐓 𝐡𝐝₀ 𝐖𝐒 (plusTrLabel X 𝐑) (readerCount_le_textLabelCount 𝐑𝐓)
+  𝐜𝐨𝐝𝐞 (plusTwist X 𝐑 𝐱) (plusTD X 𝐑 𝐱).lo 𝐭𝐥 (plusReaders_le X 𝐑 𝐱) 𝐰𝐩 (routeUntyped X 𝐑) 𝐎𝐫 𝐈𝐫
+
+/-- Retyping gives the typed words of the untyped selected words. -/
+local notation "𝐡𝐫𝐭𝐋" => letters_den_retypeRef (T := 𝐓𝐋𝐔) (lo := plusLo X 𝐑 𝐱) (tl := 𝐭𝐥)
+  (loT := (plusTD X 𝐑 𝐱).lo) (P := (exprDecoP.run x).2)
+  (D₀ := marksReading (plusLo X 𝐑 𝐱) slot0 (marksProgram.run (x, ys)) ys vals₀) (untyped := routeUntyped X 𝐑)
+  (hcount := plusUntyped_readerCountT X 𝐑 𝐱) (vals := fun h => (vzP.run (x, ys)).getD h 1)
+  (κ := fun i => (kappaP.run (x, ys)).getD i 1) (hun := fun b => (plusUntyped_readerCountT X 𝐑 𝐱 b).symm)
+  (hunlo := plusUntyped_loT X 𝐑 𝐱) (hlo := plusWord_hlo X 𝐑 𝐱) (hdual := plusWord_hdual X 𝐑 𝐱)
+  (hmate := plusWord_hmate X 𝐑 𝐱)
+/-- The bound of the ports of the island-core entries. -/
+local notation "𝐊𝐈" => max 𝐃𝐩.K ((𝐃𝐩.locals ++ 𝐃𝐩.leafEntries).foldr (fun y m => max m (max y.2.1.length
+  y.2.2.length)) 0)
+/-- The oracle table of the base holds the turn oracle of the tuple at every offset. -/
+local notation "𝐡𝐭𝐮𝐫𝐧𝐬" => otAt_plusBaseP_routeOracle X 𝐑 𝐱 (routeRail X) (plusIslandTableI X B V) 𝐓𝐛
+  (EvenProg.scalarLedgerOps Γ k) (plusGl X 𝐑) 𝐇 𝐜𝐨𝐝𝐞 (plusTrStrandP X 𝐑) 𝐥𝐟𝐏
+  (routeLeafTDLK (𝐓𝐛) (plusWL X 𝐑 𝐱) (EvenProg.scalarLedgerOps Γ k)) 𝐜𝐮𝐩𝐅 𝐜𝐚𝐩𝐅 (plusClStrandP X 𝐑 𝐱) 𝐭𝐫𝐅 𝐅𝐖 Ks
+  (𝐃𝐩.keyK (routeRail X)) 𝐓𝐋𝐔 𝐡𝐫 letterP letter_run 𝐭𝐥 𝐭𝐥𝐏 (fun y l => routeTypedLetterProgram_run (routeKeyData X 𝐑).names
+    (routePerm X) (routeDatumAt X 𝐑) y l) (plusAct X 𝐑 𝐱) slot0 loProgram cb exprDecoP vzP kappaP marksProgram turnsProgram insP tvP
+  ivProgram leafFP (coreStripL 𝐤) (fun l h => (coreLeaf_disj _ l ((hleafC l).symm.trans h)).2) (plusWord_hmate X 𝐑 𝐱)
+  (fun l u v e he => by
+    rw [(hleafC l).trans (congrFun (leafOfCore_eq_coreLeafL 𝐤) l).symm]
+    exact plusIslandTableI_lifts X B V l u v e he) (x, ys) hE hlet hone
+
+/-- The catalogue of the kit. -/
+local notation "𝐂𝐚𝐭" => plusCatalogue X B V
+/-- The evaluation data of the kit. -/
+local notation "𝐄𝐯" => kitEvalData X B V
+/-- The evaluation expression of the record. -/
+local notation "𝐜𝐄" => (Record.evalWithG 𝐂𝐚𝐭 𝐄𝐯 K ((𝐂𝐚𝐭).stdLegS r.program sel starts) r).2
+
+/-- The relifting algebra of the typed decorated program. -/
+local notation "𝐀𝐑𝐓" => liftSelReliftTD (plusLo X 𝐑 𝐱) 𝐭𝐥 (plusTD X 𝐑 𝐱).lo (plusSlotTwist X 𝐑 𝐱) 𝐏𝟎 𝐃𝟎
+  (routeUntyped X 𝐑) (plusUntyped_readerCountT X 𝐑 𝐱) 𝐯𝐳 𝛋 (fun b => (plusUntyped_readerCountT X 𝐑 𝐱 b).symm)
+  (plusUntyped_loT X 𝐑 𝐱) (plusWord_hlo X 𝐑 𝐱) (plusWord_hdual X 𝐑 𝐱) (plusWord_hmate X 𝐑 𝐱) (plusActsOnSorts X 𝐑 𝐱)
+/-- The references of the typed decorated program are consistent. -/
+local notation "𝐇𝐂" => refCons_typed 𝐓𝐋𝐔 (routeUntyped X 𝐑) (plusLo X 𝐑 𝐱) 𝐭𝐥 𝐏𝟎 𝐃𝐓 (plusWord_hmate X 𝐑 𝐱)
+  (plusWord_hdual X 𝐑 𝐱) (plusWord_hlo X 𝐑 𝐱) (plusUntyped_loT X 𝐑 𝐱)
+/-- Retyping keeps the untyped selected words at the typed program. -/
+local notation "𝐑𝐓𝐃" => untypeSel_den_retypeRef (plusLo X 𝐑 𝐱) 𝐭𝐥 (plusTD X 𝐑 𝐱).lo (plusSlotTwist X 𝐑 𝐱) 𝐏𝟎 𝐃𝟎
+  (routeUntyped X 𝐑) (plusUntyped_readerCountT X 𝐑 𝐱) 𝐯𝐳 𝛋 (fun b => (plusUntyped_readerCountT X 𝐑 𝐱 b).symm)
+  (plusUntyped_loT X 𝐑 𝐱) (plusWord_hlo X 𝐑 𝐱) (plusWord_hdual X 𝐑 𝐱)
+/-- The condition of the walk at the nodes outside the island cores. -/
+local notation "𝐐𝐧" => privQn 𝐃𝐩 𝐫𝐝 (plusAct X 𝐑 𝐱) 𝐏𝐓 𝐃𝐓 𝐡𝐝₀ 𝐖𝐒 (plusTrLabel X 𝐑) (readerCount_le_textLabelCount 𝐑𝐓)
+  𝐜𝐨𝐝𝐞 (plusTwist X 𝐑 𝐱) (plusTD X 𝐑 𝐱).lo 𝐭𝐥 (plusReaders_le X 𝐑 𝐱) 𝐰𝐩 𝐎𝐫 𝐈𝐫
+/-- The condition of the walk at the blocks. -/
+local notation "𝐐𝐛" => privQb 𝐃𝐩 𝐫𝐝 (plusAct X 𝐑 𝐱) 𝐏𝐓 𝐃𝐓 𝐡𝐝₀ 𝐖𝐒 (plusTrLabel X 𝐑) (readerCount_le_textLabelCount 𝐑𝐓)
+  𝐜𝐨𝐝𝐞 (plusTwist X 𝐑 𝐱) (plusTD X 𝐑 𝐱).lo 𝐭𝐥 (plusReaders_le X 𝐑 𝐱) 𝐰𝐩 𝐎𝐫 𝐈𝐫
+/-- The condition of the walk at the frames of the blocks: the condition of the walk at the typed datum with the
+inputs at their oracle words. -/
+local notation "𝐂𝐂" => fun (s : CExpr (plusRD X 𝐑 𝐱).signature) (y : List (Fin 𝐝)) (off : ℕ) (ρ : 𝐇) (h : 𝐑𝐓.Perms)
+    (t : 𝐇) (σ : (𝐀𝐑𝐓).Sel) =>
+  TDWalkC 𝐓𝐋𝐔 𝐫𝐝 𝐡𝐫 (routeUntyped X 𝐑) (fun b => (plusUntyped_readerCountT X 𝐑 𝐱 b).symm) (plusAct X 𝐑 𝐱) 𝐏𝐓 𝐃𝐓
+      (plusUntyped_loT X 𝐑 𝐱) (plusActsOnSorts X 𝐑 𝐱) 𝐇𝐂 (plusLo X 𝐑 𝐱) 𝐏𝟎 𝐑𝐓𝐃 𝐗 𝐖𝐒 (EvenProg.outPC 𝐓𝐋𝐔 𝐗 𝐖𝐒)
+      (fun _ => false) (isIslandC (coreCloseL 𝐤))
+      (fun t y off ρ => 𝐐𝐧 t y off ρ ∧ isStripT (coreStripL 𝐤) (plusTrLabel X 𝐑) t = false ∧
+        TDLeafOK (plusTrLabel X 𝐑) t) 𝐐𝐛 𝐐𝐨 s y off ρ h t σ ∧
+    InputW 𝐓𝐋𝐔 𝐫𝐝 𝐡𝐫 (routeUntyped X 𝐑) (fun b => (plusUntyped_readerCountT X 𝐑 𝐱 b).symm) (plusAct X 𝐑 𝐱) 𝐏𝐓 𝐃𝐓
+      (plusUntyped_loT X 𝐑 𝐱) (plusActsOnSorts X 𝐑 𝐱) 𝐇𝐂 (plusLo X 𝐑 𝐱) 𝐏𝟎 𝐑𝐓𝐃 (EvenProg.inPC 𝐓𝐋𝐔 𝐗 𝐖𝐒) 𝐎𝐫 𝐈𝐫
+      (plusTrLabel X 𝐑) s y off ρ h t σ
+/-- The datum letters of the typed datum of the expansion are dual to their duals. -/
+local notation "𝐡𝐝'" => (plusTD X 𝐑 𝐱).lo_dual_datum (f := rangeSection (routeLetters X).K)
+  (conj := starRingEnd (routeLetters X).K.K)
+
+set_option linter.unusedSectionVars false in
+set_option maxHeartbeats 4000000 in
+/-- **The word handle of the walk of an entry of `D⁺` at a tuple represents the typed images of the word nodes the
+walk reaches** (the premise `hHO` of `PlusTupKitRec`; Lemma 14.37): at the
+condition of the frames of the walk of the private expression with the inputs at their oracle words, read on the
+inputs moved by the labels at the left lifts of their input words. The tables of the entries hold the bank and leaf
+rows with the coupon selections of the typed datum (`plusTabs_inLinesT`, `plusTabs_leafRep`), the caps carry and the
+cups of lines do not, the probe tables hold the local matrices of the gates of the transports (`Gx` lists the family
+of the gates, `plusGate_cover`) and the strip banks (`plusStripBank`, at a finite raw type of the cyclic
+presentation), and the reading of the marks reads its starts at dual letters (the slots of the letters are `0`). The
+conditions of the walk at a word node give the shapes of the oracle values, the transports among the table entries,
+the caps off the rails and the inputs at their oracle words (`plusTypedHandleRepOn_gateFam`). -/
+theorem kit_hHO (Cp : FramedCyclicPresentation D period) (finite : Cp.HasFiniteRawType)
+    (hGx : ∀ i, ∃ j, Gx j = plusGateFam X 𝐑 𝐱 i)
+    (slot0 : (a : Fin (plusRD X 𝐑 𝐱).letters) → Fin ((plusRD X 𝐑 𝐱).readerCount a))
+    (hslot0 : ∀ a, (slot0 a : ℕ) = 0)
+    (vzP : Program (Ctx × List (Fin 𝐝)) (List 𝐑𝐓.Perms) (prodBitEncoding cb (listBitEncoding (finBitEncoding 𝐝)))
+      (listBitEncoding (EvenProg.permsBits (R := 𝐑𝐓))))
+    (kappaP : Program (Ctx × List (Fin 𝐝)) (List 𝐇) (prodBitEncoding cb (listBitEncoding (finBitEncoding 𝐝)))
+      (listBitEncoding (liftBits 𝐇)))
+    (marksProgram : Program (Ctx × List (Fin 𝐝)) (List ((ℕ × ℕ) × ℕ)) (prodBitEncoding cb (listBitEncoding (finBitEncoding 𝐝)))
+      (listBitEncoding (prodBitEncoding (prodBitEncoding NB NB) NB)))
+    (turnsProgram insP : Program (Ctx × List (Fin 𝐝)) (List (ℕ × DecoSel (plusRD X 𝐑 𝐱) ℕ))
+      (prodBitEncoding cb (listBitEncoding (finBitEncoding 𝐝)))
+      (listBitEncoding (prodBitEncoding NB (EvenProg.decoSelBits (R := plusRD X 𝐑 𝐱) NB))))
+    (tvP ivProgram : Program (Ctx × List (Fin 𝐝)) (List 𝐑𝐓.Perms) (prodBitEncoding cb (listBitEncoding (finBitEncoding 𝐝)))
+      (listBitEncoding (EvenProg.permsBits (R := 𝐑𝐓))))
+    (leafFP : Program ℕ Bool NB BB) (vals₀ : ℕ → (plusRD X 𝐑 𝐱).Perms) (x : Ctx) (ys : List (Fin 𝐝)) :
+    TypedHandleRepOn (plusTD_laws X 𝐑 𝐱) 𝐓𝐋𝐔 (plusTypedImage X 𝐑 𝐱) (plusLo X 𝐑 𝐱) 𝐡𝐝₀ (plusIslandTableI X B V) 𝐖𝐒
+      𝐏𝐓 𝐃𝐓 𝐓𝐛 (plusCouponOutS X 𝐑 𝐱) (readerCount_le_textLabelCount 𝐑𝐓) 𝐜𝐨𝐝𝐞 (plusWL X 𝐑 𝐱) 𝐎𝐫
+      (fun c ρ off => IsWordNode c ∧ ∃ y h s σ, (𝐂𝐂) c y off ρ h s σ)
+      (fun c ρ off g τ => IsWordNode c ∧ ∃ y h s σ, (𝐂𝐂) c y off ρ h s σ ∧ g = 1 ∧
+        τ = ((𝐀𝐑𝐓).move h (permLift (EvenProg.inPC 𝐓𝐋𝐔 𝐗 𝐖𝐒 c) ρ) σ).1)
+      (memoHOS (plusTD_laws X 𝐑 𝐱) 𝐓𝐋𝐔 (plusTypedImage X 𝐑 𝐱) (plusLo X 𝐑 𝐱) (plusIslandTableI X B V) 𝐖𝐒
+        (plusTD X 𝐑 𝐱).lo 𝐡𝐝' (plusTD_capsForced X 𝐑 𝐱) 𝐏𝐓 𝐃𝐓 𝐓𝐛 (plusCouponOutS X 𝐑 𝐱) 𝐜𝐫 𝐥𝐟
+        (letterCupH (plusTD X 𝐑 𝐱).lo (decoAlg 𝐏𝐓 𝐃𝐓) 𝐓𝐛 𝐥𝐟) (plusClStrand X 𝐑 𝐱) (plusTrStrand X 𝐑)
+        (plusTrLabel X 𝐑) (readerCount_le_textLabelCount 𝐑𝐓) 𝐏𝐭 𝐑𝐝 (plusGateES X 𝐑 𝐱 𝐏𝐭 (EvenProg.scalarLedgerOps Γ k))
+        (idProbeH (plusMLs X 𝐑 𝐱) 𝐏𝐭 (EvenProg.scalarLedgerOps Γ k).wt) 𝐎𝐫 𝐈𝐫) := by
+  have hspec := plusTabsAt_spec X 𝐑 𝐱 Gx val hval
+  have hD : DualStarts 𝐃𝐓 :=
+    dualStarts_tdReading _ _ _ _ _ _ _ _ dualAt dualAt (fun y => (plusTD X 𝐑 𝐱).lo_dual y)
+      (fun y => by rw [(plusTD X 𝐑 𝐱).lo_dual y]; exact ((plusTD X 𝐑 𝐱).letterSort_dual _).symm)
+      (routeUntyped_dualAt X 𝐑)
+      (marksReading_start_dualAt _ _ hslot0 _ _ _ dualAt
+        fun a => ((plusCore X 𝐑 𝐱).letterSort_dual a).symm)
+  have h := plusTypedHandleRepOn_gateFam X 𝐑 𝐱 (EvenProg.scalarLedgerOps Γ k) (tbl := plusIslandTableI X B V)
+    (Tb := 𝐓𝐛) (Pt := 𝐏𝐭) (Rd := 𝐑𝐝) (carries := 𝐜𝐫) (leaf := 𝐥𝐟)
+    (plusEvalTableT_htr X 𝐑 𝐱 (kitIslandTableI X B V)) 𝐖𝐒 𝐏𝐓 𝐃𝐓 𝐜𝐨𝐝𝐞 (readerCount_le_textLabelCount 𝐑𝐓)
+    (plusCouponSelT X 𝐑 𝐱) (fun b => plusCarriesT_cap X 𝐑 𝐱 _ _ b)
+    (fun b hb => (plusCarriesT_cup X 𝐑 𝐱 _ _ b).trans (plusSmT_of_isLine X 𝐑 𝐱 b hb))
+    (plusTabs_inLinesT X 𝐑 𝐱 Gx val hval)
+    (plusTabs_leafRep X 𝐑 𝐱 Gx val hval (plusCouponOutS_letters X 𝐑 𝐱) (plusCouponSelT X 𝐑 𝐱))
+    (fun E hE => by
+      obtain ⟨i, rfl⟩ := hE
+      obtain ⟨j, hj⟩ := hGx i
+      exact hspec.2.2.2.2.2.2.1 _ ⟨j, hj⟩)
+    hspec.2.2.2.2.2.2.2 hspec.2.2.2.2.1
+    (plusStripBank X 𝐑 𝐱 Gx val hval Cp finite (tablePerm_dual D DL DR C X.fixed X.finite)) hD (fun _ => rfl) 𝐎𝐫 𝐈𝐫
+    (Sel := (𝐀𝐑𝐓).Sel) (𝐂𝐂) (fun h t σ => ((𝐀𝐑𝐓).move h t σ).1) (EvenProg.inPC 𝐓𝐋𝐔 𝐗 𝐖𝐒)
+    (fun c y off ρ h t σ hw hC hnc => (NodesFitB.here _ _ c y off ρ hC.1.1).1.1.1.2 hw hnc)
+    (fun c y off ρ h t σ _ hC => (NodesFitB.here _ _ c y off ρ hC.1.1).2.2) (routeRail X)
+    (fun q y off ρ h t σ hC => hC.1.2.1.2.1 q rfl)
+    (fun q y off ρ h t σ hC hr => (NodesFitB.here _ _ (.cap q) y off ρ hC.1.1).1.2.1 q rfl hr)
+    (fun c y off ρ h t σ hw hC => hC.2 hw)
+  exact h
+
+end Open
+
+end SymPlGH.Paper.Section14Record
